@@ -28,6 +28,19 @@ product backlog using Agile methodology.
 - Prepared and organized the shared Sprint 1 working
   document for collaborative development.
 
+  ## Individual Contribution – Sajan Thavarasa
+
+- Reviewed the user stories against the functional requirements
+  and identified four oversized stories that needed to be decomposed.
+- Split the oversized stories into nine smaller, independently
+  deliverable stories and documented the reason for each split.
+- Estimated every story using Fibonacci story points
+- Built the prioritized product backlog of 14 user stories,
+  ranked by MoSCoW priority and story dependencies.
+- Calculated the total estimated size of 49 story points
+- Coordinated revised story IDs with Jodian so that the user
+  stories, use cases and product backlog remain consistent.
+
 ## Team Collaboration
 
 This repository serves as a centralized platform for
