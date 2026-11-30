@@ -48,5 +48,4 @@ committing their assigned contributions.
 ## Course Information
 
 - Course: CPAN359 – Software Development Using Agile Methodology
-- Institution: Humber Polytechnic
 - Submission Date: November 29, 2026
