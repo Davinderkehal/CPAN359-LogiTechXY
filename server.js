@@ -2,6 +2,8 @@
 const express = require("express");
 const dotenv = require("dotenv");
 const connectDB = require("./config/db");
+const authRoutes = require("./routes/authRoutes");
+const userRoutes = require("./routes/userRoutes");
 
 dotenv.config();
 
@@ -11,6 +13,12 @@ const PORT = process.env.PORT || 3000;
 // Middleware
 app.use(express.json());
 app.use(express.static("public"));
+
+// Authentication API routes
+app.use("/api/auth", authRoutes);
+
+// User management API routes
+app.use("/api/users", userRoutes);
 
 // Welcome API endpoint
 app.get("/api", (req, res) => {
