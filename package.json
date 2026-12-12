@@ -1,0 +1,37 @@
+{
+  "name": "logitechxy",
+  "version": "1.0.0",
+  "description": "CPAN359 Delivery and Order Logistics Management System",
+  "main": "server.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Davinderkehal/CPAN359-LogiTechXY.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Davinderkehal/CPAN359-LogiTechXY/issues"
+  },
+  "homepage": "https://github.com/Davinderkehal/CPAN359-LogiTechXY#readme",
+  "private": true,
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.4"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.11"
+  }
+}
