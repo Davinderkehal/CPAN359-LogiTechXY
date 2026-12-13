@@ -1,0 +1,323 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LogiTechXY | Dashboard</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <script src="/js/dashboard.js" defer></script>
+</head>
+
+<body>
+
+    <!-- Application Header -->
+
+    <header class="dashboard-header">
+
+        <div class="brand">
+            <h1>LogiTechXY</h1>
+            <p>Delivery &amp; Order Logistics Management System</p>
+        </div>
+
+        <div class="header-user">
+            <span id="headerUserName">Loading...</span>
+            <span id="headerUserRole" class="role-badge"></span>
+        </div>
+
+    </header>
+
+    <div class="dashboard-layout">
+
+        <!-- Navigation Sidebar -->
+
+        <aside class="sidebar">
+
+            <h2>Navigation</h2>
+
+            <nav class="navigation" aria-label="Main navigation">
+
+                <button class="nav-link active"
+                    data-section="overview"
+                    data-roles="admin,dispatcher,driver">
+                    Dashboard
+                </button>
+
+                <button class="nav-link"
+                    data-section="users"
+                    data-roles="admin"
+                    hidden>
+                    User Management
+                </button>
+
+                <button class="nav-link"
+                    data-section="customers"
+                    data-roles="admin,dispatcher"
+                    hidden>
+                    Customers
+                </button>
+
+                <button class="nav-link"
+                    data-section="locations"
+                    data-roles="admin,dispatcher"
+                    hidden>
+                    Locations
+                </button>
+
+                <button class="nav-link"
+                    data-section="equipment"
+                    data-roles="admin,dispatcher"
+                    hidden>
+                    Equipment
+                </button>
+
+                <button class="nav-link"
+                    data-section="orders"
+                    data-roles="admin,dispatcher,driver"
+                    hidden>
+                    Orders
+                </button>
+
+                <button class="nav-link"
+                    data-section="dispatch"
+                    data-roles="admin,dispatcher"
+                    hidden>
+                    Dispatch
+                </button>
+
+                <button class="nav-link"
+                    data-section="reports"
+                    data-roles="admin,dispatcher"
+                    hidden>
+                    Reports
+                </button>
+
+            </nav>
+
+            <button id="logoutButton" class="logout-button">
+                Logout
+            </button>
+
+        </aside>
+
+        <!-- Main Dashboard Content -->
+
+        <main class="dashboard-content">
+
+            <div id="dashboardMessage"
+                class="dashboard-message"
+                role="status"
+                aria-live="polite">
+            </div>
+
+            <!-- Dashboard Overview -->
+
+            <section id="overviewSection"
+                class="dashboard-section">
+
+                <div class="page-heading">
+
+                    <h2>
+                        Welcome, <span id="welcomeName">User</span>!
+                    </h2>
+
+                    <p>
+                        Manage your logistics operations from one central dashboard.
+                    </p>
+
+                </div>
+
+                <div class="dashboard-cards">
+
+                    <article class="summary-card"
+                        data-roles="admin"
+                        hidden>
+
+                        <h3>Registered Users</h3>
+                        <p id="totalUsers" class="card-value">--</p>
+                        <span>Total registered accounts</span>
+
+                    </article>
+
+                    <article class="summary-card"
+                        data-roles="admin"
+                        hidden>
+
+                        <h3>Pending Approvals</h3>
+                        <p id="pendingUsers" class="card-value">--</p>
+                        <span>Accounts awaiting approval</span>
+
+                    </article>
+
+                    <article class="summary-card">
+
+                        <h3>Orders</h3>
+                        <p class="card-value">--</p>
+                        <span>Pending module integration</span>
+
+                    </article>
+
+                    <article class="summary-card"
+                        data-roles="admin,dispatcher"
+                        hidden>
+
+                        <h3>Equipment</h3>
+                        <p class="card-value">--</p>
+                        <span>Pending module integration</span>
+
+                    </article>
+
+                </div>
+
+                <!-- System Overview -->
+
+                <div class="content-panel">
+
+                    <h3>System Overview</h3>
+
+                    <table class="overview-table">
+
+                        <thead>
+                            <tr>
+                                <th>Component</th>
+                                <th>Development Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td>Authentication</td>
+                                <td>Implemented</td>
+                            </tr>
+
+                            <tr>
+                                <td>Database Models</td>
+                                <td>Implemented</td>
+                            </tr>
+
+                            <tr>
+                                <td>Administrator Approval API</td>
+                                <td>Implemented</td>
+                            </tr>
+
+                            <tr>
+                                <td>Operational Modules</td>
+                                <td>Integration Pending</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- Administrator User Management -->
+
+            <section id="usersSection"
+                class="dashboard-section"
+                hidden>
+
+                <div class="page-heading">
+
+                    <h2>User Management</h2>
+
+                    <p>
+                        View registered users and approve new accounts.
+                    </p>
+
+                </div>
+
+                <div class="content-panel">
+
+                    <div class="panel-heading">
+
+                        <h3>Registered Users</h3>
+
+                        <button id="refreshUsersButton"
+                            class="action-button">
+                            Refresh Users
+                        </button>
+
+                    </div>
+
+                    <div class="table-container">
+
+                        <table class="users-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="usersTableBody">
+
+                                <tr>
+                                    <td colspan="5">
+                                        Loading registered users...
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Operational Module Integration -->
+
+            <section id="moduleSection"
+                class="dashboard-section"
+                hidden>
+
+                <div class="page-heading">
+
+                    <h2 id="moduleTitle">Module</h2>
+
+                    <p id="moduleDescription"></p>
+
+                </div>
+
+                <div class="content-panel">
+
+                    <h3>Module Integration Pending</h3>
+
+                    <p>
+                        This module is reserved for operational
+                        functionality developed by the LogiTechXY team.
+                    </p>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- Application Footer -->
+
+    <footer class="dashboard-footer">
+
+        <p>
+            &copy; 2026 LogiTechXY |
+            Humber Polytechnic | CPAN359
+        </p>
+
+        <p>Team LogiTechXY - Academic Project</p>
+
+    </footer>
+
+</body>
+</html>

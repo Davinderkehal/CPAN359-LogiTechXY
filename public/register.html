@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LogiTechXY | Registration</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/register.js" defer></script>
+</head>
+<body>
+
+    <header class="site-header">
+        <h1>LogiTechXY</h1>
+        <p>Delivery &amp; Order Logistics Management System</p>
+    </header>
+
+    <main class="auth-container">
+
+        <section class="auth-card">
+
+            <h2>Create Account</h2>
+
+            <p class="subtitle">
+                Register to join LogiTechXY.
+                Administrator approval is required.
+            </p>
+
+            <form id="registerForm">
+
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input
+                        type="text"
+                        id="name"
+                        placeholder="Enter your full name"
+                        autocomplete="name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="Enter your email address"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Minimum 8 characters"
+                        autocomplete="new-password"
+                        minlength="8"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">
+                        Confirm Password
+                    </label>
+                    <input
+                        type="password"
+                        id="confirmPassword"
+                        placeholder="Re-enter your password"
+                        autocomplete="new-password"
+                        minlength="8"
+                        required
+                    >
+                </div>
+
+                <div class="form-options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="showPassword">
+                        Show passwords
+                    </label>
+                </div>
+
+                <button
+                    type="submit"
+                    class="btn-primary"
+                    id="registerButton"
+                >
+                    Create Account
+                </button>
+
+                <div
+                    id="message"
+                    class="message"
+                    role="status"
+                    aria-live="polite"
+                ></div>
+
+            </form>
+
+            <div class="auth-footer">
+                Already have an account?
+                <a href="/">Sign In</a>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 LogiTechXY | Humber Polytechnic | CPAN359</p>
+        <p>Team LogiTechXY - Academic Project</p>
+    </footer>
+
+</body>
+</html>
