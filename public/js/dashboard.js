@@ -145,6 +145,10 @@ function initializeDashboard() {
         loadUsers();
 
     }
+
+    setupOrdersModule();
+
+    loadOrderStats();
 }
 
 // ========================================
@@ -214,12 +218,28 @@ function openSection(button) {
 
         }
 
+        loadOrderStats();
+
     } else if (section === "users") {
 
         document.getElementById("usersSection")
             .hidden = false;
 
         loadUsers();
+
+    } else if (section === "orders") {
+
+        document.getElementById("ordersSection")
+            .hidden = false;
+
+        loadOrders();
+
+    } else if (section === "dispatch") {
+
+        document.getElementById("dispatchSection")
+            .hidden = false;
+
+        loadDispatch();
 
     } else {
 
@@ -252,20 +272,6 @@ function openOperationalModule(section) {
             title: "Equipment",
             description:
                 "Manage vehicles and transportation equipment."
-        },
-
-        orders: {
-            title: "Orders",
-            description:
-                currentUser.role === "driver"
-                    ? "View your assigned delivery orders."
-                    : "Manage delivery and transportation orders."
-        },
-
-        dispatch: {
-            title: "Dispatch",
-            description:
-                "Manage driver and equipment assignments."
         },
 
         reports: {

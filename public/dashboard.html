@@ -8,6 +8,9 @@
     <title>LogiTechXY | Dashboard</title>
 
     <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/orders.css">
+
+    <script src="/js/orders.js" defer></script>
     <script src="/js/dashboard.js" defer></script>
 </head>
 
@@ -151,11 +154,33 @@
 
                     </article>
 
+                    <article class="summary-card"
+                        data-roles="admin,dispatcher"
+                        hidden>
+
+                        <h3>Open Orders</h3>
+                        <p id="openOrdersCount" class="card-value">--</p>
+                        <span>Pending orders waiting for a driver</span>
+
+                    </article>
+
                     <article class="summary-card">
 
-                        <h3>Orders</h3>
-                        <p class="card-value">--</p>
-                        <span>Pending module integration</span>
+                        <h3 id="activeOrdersTitle">Active Orders</h3>
+                        <p id="activeOrdersCount" class="card-value">--</p>
+                        <span id="activeOrdersNote">
+                            Assigned, picked up or in transit
+                        </span>
+
+                    </article>
+
+                    <article class="summary-card">
+
+                        <h3 id="completedOrdersTitle">Completed Orders</h3>
+                        <p id="completedOrdersCount" class="card-value">--</p>
+                        <span id="completedOrdersNote">
+                            Orders marked as delivered
+                        </span>
 
                     </article>
 
@@ -163,9 +188,11 @@
                         data-roles="admin,dispatcher"
                         hidden>
 
-                        <h3>Equipment</h3>
-                        <p class="card-value">--</p>
-                        <span>Pending module integration</span>
+                        <h3>Available Equipment</h3>
+                        <p id="availableEquipmentCount" class="card-value">--</p>
+                        <span id="availableEquipmentNote">
+                            Ready to be assigned
+                        </span>
 
                     </article>
 
@@ -203,7 +230,12 @@
                             </tr>
 
                             <tr>
-                                <td>Operational Modules</td>
+                                <td>Orders and Dispatch</td>
+                                <td>Implemented</td>
+                            </tr>
+
+                            <tr>
+                                <td>Customers, Locations, Equipment and Reports</td>
                                 <td>Integration Pending</td>
                             </tr>
                         </tbody>
@@ -262,6 +294,288 @@
                                 <tr>
                                     <td colspan="5">
                                         Loading registered users...
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section id="ordersSection"
+                class="dashboard-section"
+                hidden>
+
+                <div class="page-heading">
+
+                    <h2>Orders</h2>
+
+                    <p id="ordersDescription">
+                        Create, view, edit and search delivery orders.
+                    </p>
+
+                </div>
+
+                <div id="orderFormPanel"
+                    class="content-panel"
+                    hidden>
+
+                    <h3 id="orderFormTitle">New Order</h3>
+
+                    <form id="orderForm" class="order-form" novalidate>
+
+                        <div class="form-grid">
+
+                            <label>
+                                Customer
+                                <select id="orderCustomer" required></select>
+                            </label>
+
+                            <label>
+                                Pickup location
+                                <select id="orderPickupLocation" required></select>
+                            </label>
+
+                            <label>
+                                Delivery location
+                                <select id="orderDeliveryLocation" required></select>
+                            </label>
+
+                            <label>
+                                Pickup date and time
+                                <input type="datetime-local"
+                                    id="orderPickupDate"
+                                    required>
+                            </label>
+
+                            <label>
+                                Delivery date and time
+                                <input type="datetime-local"
+                                    id="orderDeliveryDate"
+                                    required>
+                            </label>
+
+                            <label>
+                                Weight (kg)
+                                <input type="number"
+                                    id="orderWeight"
+                                    min="0"
+                                    step="1">
+                            </label>
+
+                            <label class="form-wide">
+                                Shipment description
+                                <input type="text"
+                                    id="orderShipmentDescription"
+                                    maxlength="200"
+                                    required>
+                            </label>
+
+                            <label class="form-wide">
+                                Notes
+                                <textarea id="orderNotes"
+                                    rows="3"
+                                    maxlength="500"></textarea>
+                            </label>
+
+                        </div>
+
+                        <div class="form-actions">
+
+                            <button type="submit"
+                                id="saveOrderButton"
+                                class="action-button">
+                                Save Order
+                            </button>
+
+                            <button type="button"
+                                id="cancelOrderFormButton"
+                                class="secondary-button">
+                                Cancel
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+                <div class="content-panel">
+
+                    <div class="panel-heading">
+
+                        <h3 id="ordersTableTitle">Delivery Orders</h3>
+
+                        <button id="newOrderButton"
+                            class="action-button"
+                            data-roles="admin,dispatcher"
+                            hidden>
+                            New Order
+                        </button>
+
+                    </div>
+
+                    <form id="orderSearchForm"
+                        class="order-toolbar"
+                        role="search">
+
+                        <input type="search"
+                            id="orderSearchInput"
+                            placeholder="Search by order number, customer or shipment"
+                            aria-label="Search orders">
+
+                        <select id="orderStatusFilter"
+                            aria-label="Filter orders by status">
+                            <option value="">All statuses</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Assigned">Assigned</option>
+                            <option value="Picked Up">Picked Up</option>
+                            <option value="In Transit">In Transit</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+
+                        <button type="submit" class="action-button">
+                            Search
+                        </button>
+
+                        <button type="button"
+                            id="clearOrderSearchButton"
+                            class="secondary-button">
+                            Clear
+                        </button>
+
+                    </form>
+
+                    <div class="table-container">
+
+                        <table id="ordersTable" class="data-table orders-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Order</th>
+                                    <th>Customer</th>
+                                    <th>Route</th>
+                                    <th>Schedule</th>
+                                    <th class="col-driver">Driver</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="ordersTableBody">
+
+                                <tr>
+                                    <td colspan="7">
+                                        Loading orders...
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section id="dispatchSection"
+                class="dashboard-section"
+                hidden>
+
+                <div class="page-heading">
+
+                    <h2>Dispatch</h2>
+
+                    <p>
+                        Assign drivers and equipment to orders, reassign
+                        orders and cancel orders that are no longer needed.
+                    </p>
+
+                </div>
+
+                <div class="content-panel">
+
+                    <div class="panel-heading">
+
+                        <h3>Orders Waiting for a Driver</h3>
+
+                        <button id="refreshDispatchButton"
+                            class="action-button">
+                            Refresh
+                        </button>
+
+                    </div>
+
+                    <div class="table-container">
+
+                        <table class="data-table dispatch-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Order</th>
+                                    <th>Route</th>
+                                    <th>Pickup</th>
+                                    <th>Driver</th>
+                                    <th>Vehicle</th>
+                                    <th>Trailer</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="pendingDispatchBody">
+
+                                <tr>
+                                    <td colspan="7">
+                                        Loading orders...
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+                <div class="content-panel">
+
+                    <h3>Assigned Orders</h3>
+
+                    <p class="panel-note">
+                        Orders can be reassigned until the driver
+                        marks them as picked up.
+                    </p>
+
+                    <div class="table-container">
+
+                        <table class="data-table dispatch-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Order</th>
+                                    <th>Route</th>
+                                    <th>Pickup</th>
+                                    <th>Driver</th>
+                                    <th>Vehicle</th>
+                                    <th>Trailer</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="assignedDispatchBody">
+
+                                <tr>
+                                    <td colspan="7">
+                                        Loading orders...
                                     </td>
                                 </tr>
 
