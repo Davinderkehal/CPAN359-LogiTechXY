@@ -181,6 +181,8 @@ const login = async (req, res) => {
 
 
 // 3. Forgot password
+
+// 3. Forgot password
 const forgotPassword = async (req, res) => {
     try {
         const { email } = req.body;
@@ -191,18 +193,25 @@ const forgotPassword = async (req, res) => {
             });
         }
 
+        const normalizedEmail = email.toLowerCase().trim();
+
+        const responseData = {
+            message: "If the account exists and is active, password reset instructions will be provided."
+        };
+
         const user = await User.findOne({
-            email: email.toLowerCase().trim(),
+            email: normalizedEmail,
             isActive: true
         });
 
         if (user) {
+
             // Generate a secure random reset token
             const resetToken = crypto
                 .randomBytes(32)
                 .toString("hex");
 
-            // Store only the hashed token
+            // Store only the hashed token in MongoDB
             user.resetPasswordToken = crypto
                 .createHash("sha256")
                 .update(resetToken)
@@ -214,28 +223,42 @@ const forgotPassword = async (req, res) => {
 
             await user.save();
 
-            // Local development only: simulate email delivery
-            if (
+            // Restrict simulated delivery to local demo mode
+            const localAddresses = [
+                "127.0.0.1",
+                "::1",
+                "::ffff:127.0.0.1"
+            ];
+
+            const demoMode =
                 process.env.NODE_ENV === "development" &&
-                process.env.DEMO_RESET_ENABLED === "true"
-            ) {
-                console.log("\n--- DEMO PASSWORD RESET ---");
-                console.log("Email:", user.email);
-                console.log("Reset token:", resetToken);
-                console.log("Expires in: 10 minutes");
-                console.log("---------------------------\n");
+                process.env.DEMO_RESET_ENABLED === "true" &&
+                localAddresses.includes(req.socket.remoteAddress) &&
+                user.email === "driver5@logitechxy.example" &&
+                user.role === "driver";
+
+            if (demoMode) {
+
+                responseData.demoMode = true;
+                responseData.demoToken = resetToken;
+                responseData.expiresInMinutes = 10;
+
+                responseData.message =
+                    "Verification token delivered to the simulated email inbox.";
+
             }
         }
 
-        // Generic response prevents account enumeration
-        res.status(200).json({
-            message: "If the account exists and is active, password reset instructions will be provided."
-        });
+        res.set("Cache-Control", "no-store");
+
+        return res.status(200).json(responseData);
 
     } catch (error) {
-        res.status(500).json({
+
+        return res.status(500).json({
             message: "Password reset request failed."
         });
+
     }
 };
 

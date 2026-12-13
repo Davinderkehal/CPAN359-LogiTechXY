@@ -1,0 +1,442 @@
+
+/* ========================================
+   LogiTechXY - Common Dashboard
+   CPAN359 Final Project
+   ======================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #edf1f6;
+    color: #243447;
+    font-size: 17px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Application Header */
+
+.dashboard-header {
+    background-color: #142c46;
+    color: #ffffff;
+    padding: 22px 35px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    border-bottom: 3px solid #3b82f6;
+}
+
+.brand h1 {
+    margin: 0;
+    font-size: 32px;
+}
+
+.brand p {
+    margin: 8px 0 0;
+    font-size: 16px;
+}
+
+.header-user {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.role-badge {
+    background-color: #365b7d;
+    padding: 8px 14px;
+    border-radius: 6px;
+    text-transform: capitalize;
+}
+
+/* Dashboard Layout */
+
+.dashboard-layout {
+    display: flex;
+    flex: 1;
+    min-height: calc(100vh - 180px);
+}
+
+/* Navigation Sidebar */
+
+.sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    background-color: #203b56;
+    color: #ffffff;
+    padding: 25px 18px;
+}
+
+.sidebar h2 {
+    font-size: 21px;
+    margin: 0 0 25px;
+    padding-left: 12px;
+}
+
+.navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.nav-link {
+    width: 100%;
+    border: none;
+    background-color: transparent;
+    color: #ffffff;
+    padding: 16px 18px;
+    text-align: left;
+    font-size: 18px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.nav-link:hover {
+    background-color: #2d4d6b;
+}
+
+.nav-link.active {
+    background-color: #365b7d;
+    font-weight: 600;
+    box-shadow: inset 4px 0 #60a5fa;
+}
+
+/* Logout Button */
+
+.logout-button {
+    width: 100%;
+    margin-top: 35px;
+    padding: 15px;
+    background-color: #a83232;
+    color: #ffffff;
+    border: none;
+    border-radius: 7px;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.logout-button:hover {
+    background-color: #862727;
+}
+
+/* Main Dashboard Content */
+
+.dashboard-content {
+    flex: 1;
+    min-width: 0;
+    padding: 35px;
+}
+
+.page-heading {
+    margin-bottom: 30px;
+}
+
+.page-heading h2 {
+    color: #142c46;
+    font-size: 34px;
+    margin: 0 0 12px;
+}
+
+.page-heading p {
+    color: #64748b;
+    font-size: 18px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* Dashboard Summary Cards */
+
+.dashboard-cards {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(200px, 1fr));
+    gap: 22px;
+    margin-bottom: 30px;
+}
+
+.summary-card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 25px;
+    border-top: 4px solid #365b7d;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+}
+
+.summary-card h3 {
+    color: #142c46;
+    font-size: 20px;
+    margin: 0 0 18px;
+}
+
+.card-value {
+    color: #142c46;
+    font-size: 42px;
+    font-weight: 700;
+    margin: 10px 0;
+}
+
+.summary-card span {
+    color: #64748b;
+    font-size: 15px;
+}
+
+/* Content Panels */
+
+.content-panel {
+    background-color: #ffffff;
+    padding: 28px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+}
+
+.content-panel h3 {
+    color: #142c46;
+    font-size: 24px;
+    margin: 0 0 22px;
+}
+
+.content-panel p {
+    line-height: 1.6;
+    color: #64748b;
+}
+
+.panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.panel-heading h3 {
+    margin: 0;
+}
+
+/* Tables */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.overview-table,
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.users-table {
+    min-width: 750px;
+}
+
+.overview-table th,
+.users-table th {
+    background-color: #142c46;
+    color: #ffffff;
+    padding: 16px;
+    text-align: left;
+    font-size: 17px;
+}
+
+.overview-table td,
+.users-table td {
+    padding: 16px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.overview-table tbody tr:nth-child(even),
+.users-table tbody tr:nth-child(even) {
+    background-color: #f8fafc;
+}
+
+.users-table tbody tr:hover {
+    background-color: #eff6ff;
+}
+
+/* User Account Status */
+
+.status-badge {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.status-active {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.status-pending {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+/* Action Buttons */
+
+.action-button,
+.approve-button {
+    border: none;
+    border-radius: 6px;
+    color: #ffffff;
+    padding: 11px 17px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.action-button {
+    background-color: #142c46;
+}
+
+.action-button:hover {
+    background-color: #365b7d;
+}
+
+.approve-button {
+    background-color: #166534;
+}
+
+.approve-button:hover {
+    background-color: #14532d;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+button:focus-visible {
+    outline: 3px solid #60a5fa;
+    outline-offset: 3px;
+}
+
+/* Dashboard Messages */
+
+.dashboard-message:empty {
+    display: none;
+}
+
+.dashboard-message {
+    padding: 15px;
+    margin-bottom: 22px;
+    border-radius: 7px;
+    font-size: 17px;
+}
+
+.dashboard-message.success {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.dashboard-message.error {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+/* Application Footer */
+
+.dashboard-footer {
+    background-color: #142c46;
+    color: #ffffff;
+    padding: 18px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.dashboard-footer p {
+    margin: 5px 0;
+}
+
+/* Responsive Dashboard */
+
+@media (max-width: 1000px) {
+
+    .sidebar {
+        width: 220px;
+    }
+
+    .dashboard-content {
+        padding: 25px;
+    }
+
+    .dashboard-cards {
+        grid-template-columns:
+            repeat(auto-fit, minmax(180px, 1fr));
+    }
+
+    .page-heading h2 {
+        font-size: 28px;
+    }
+}
+
+@media (max-width: 700px) {
+
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 20px;
+    }
+
+    .dashboard-layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 18px;
+    }
+
+    .navigation {
+        display: grid;
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .nav-link {
+        font-size: 16px;
+        padding: 12px;
+    }
+
+    .logout-button {
+        margin-top: 18px;
+    }
+
+    .dashboard-content {
+        padding: 18px;
+    }
+
+    .dashboard-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .content-panel {
+        padding: 18px;
+    }
+
+    .panel-heading {
+        flex-wrap: wrap;
+    }
+
+    .header-user {
+        flex-wrap: wrap;
+    }
+}
