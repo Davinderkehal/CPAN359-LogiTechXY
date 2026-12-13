@@ -103,18 +103,21 @@
     white-space: nowrap;
 }
 
-.order-toolbar {
+.order-toolbar,
+.record-toolbar {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
     margin-bottom: 20px;
 }
 
-.order-toolbar input[type="search"] {
+.order-toolbar input[type="search"],
+.record-toolbar input[type="search"] {
     flex: 1 1 280px;
 }
 
-.order-toolbar select {
+.order-toolbar select,
+.record-toolbar select {
     flex: 0 1 200px;
 }
 
@@ -123,6 +126,11 @@
 .order-form input,
 .order-form select,
 .order-form textarea,
+.record-toolbar input,
+.record-toolbar select,
+.record-form input,
+.record-form select,
+.record-form textarea,
 .dispatch-table select {
     padding: 10px 12px;
     border: 1px solid #cbd5e1;
@@ -143,6 +151,11 @@
 .order-form input:focus,
 .order-form select:focus,
 .order-form textarea:focus,
+.record-toolbar input:focus,
+.record-toolbar select:focus,
+.record-form input:focus,
+.record-form select:focus,
+.record-form textarea:focus,
 .dispatch-table select:focus {
     outline: 3px solid #93c5fd;
     outline-offset: 1px;
@@ -168,7 +181,8 @@
     grid-column: 1 / -1;
 }
 
-.order-form textarea {
+.order-form textarea,
+.record-form textarea {
     resize: vertical;
 }
 

@@ -12,11 +12,10 @@ The system provides a centralized platform designed for managing users,
 customers, locations, equipment, delivery orders and dispatch operations.
 
 The current implementation includes database models, demonstration data,
-authentication, password recovery, administrator account approval and a
-common role-based frontend dashboard.
-
-Operational modules are reserved for further team development
-and integration.
+authentication, password recovery, administrator account approval, a
+common role-based frontend dashboard and the operational modules for
+customers, locations, equipment, orders, dispatch, driver status
+updates and reports.
 
 ## Technology Stack
 
@@ -174,12 +173,11 @@ independently of frontend navigation visibility.
 
 | Role | Description |
 | --- | --- |
-| Administrator | Manages and approves user accounts |
-| Dispatcher | Intended to manage orders and dispatch operations |
-| Driver | Intended to access assigned delivery operations |
+| Administrator | Manages user accounts and all operational modules |
+| Dispatcher | Manages customers, locations, equipment, orders, dispatch and reports |
+| Driver | Views assigned deliveries and updates their delivery status |
 
-Dispatcher and driver operational permissions will be integrated
-with the corresponding application modules.
+Operational permissions are enforced by the backend API.
 
 ## Frontend Features
 
@@ -191,7 +189,7 @@ The application provides the following frontend pages:
 | register.html | New user registration |
 | forgot-password.html | Password recovery request |
 | reset-password.html | Token verification and password reset |
-| dashboard.html | Common role-based dashboard |
+| dashboard.html | Common role-based dashboard and operational modules |
 
 Frontend functionality includes:
 
@@ -208,6 +206,12 @@ Frontend functionality includes:
 - Administrator user management table
 - Administrator account approval with confirmation
 - Automatic refresh after account approval
+- Live order and equipment counts on the dashboard
+- Order creation, editing, search and status filtering
+- Dispatch assignment, reassignment and cancellation
+- Driver delivery status updates with confirmation
+- Customer, location and equipment management with search and filters
+- Operational reports with date filtering and printing
 - Logout functionality
 
 ## Role-Based Navigation
@@ -224,15 +228,12 @@ Frontend functionality includes:
 | Reports | Yes | Yes | No |
 | Logout | Yes | Yes | Yes |
 
-These permissions describe the current frontend navigation.
+These permissions are enforced by both the frontend navigation
+and the backend API.
 
-Administrator user management is connected to the backend.
+All navigation modules are connected to the backend.
 
-Customers, Locations, Equipment, Orders, Dispatch and Reports
-currently contain integration placeholders.
-
-Driver order access is intended to be limited to assigned orders
-when the operational backend is implemented.
+Drivers can only view and update orders that are assigned to them.
 
 ## Authentication API Endpoints
 
@@ -255,6 +256,142 @@ Authorization: Bearer YOUR_JWT_TOKEN
 
 The session endpoint verifies the JWT and retrieves the current
 user information from MongoDB.
+
+## Operational Modules
+
+### Orders
+
+- Administrators and dispatchers create, edit, view and search
+  delivery orders.
+- Order numbers are generated automatically (ORD-0001, ORD-0002
+  and so on).
+- Pickup and delivery choices are filtered by the selected customer
+  and location type.
+- Delivered and cancelled orders are closed and cannot be edited.
+
+### Dispatch
+
+- Pending orders are assigned a driver, a vehicle and an optional
+  trailer.
+- Orders can be reassigned until the driver marks them as picked up.
+- Equipment that is in maintenance or already on another active
+  order cannot be selected.
+- Pending and assigned orders can be cancelled.
+
+### Driver Status Updates
+
+Drivers see only their assigned orders and move each order forward
+one step at a time:
+
+Assigned > Picked Up > In Transit > Delivered
+
+Equipment is released automatically when an order is delivered
+or cancelled.
+
+### Order Status Flow
+
+| Status | Meaning |
+| --- | --- |
+| Pending | Created and waiting for a driver |
+| Assigned | Driver and equipment assigned |
+| Picked Up | Shipment collected by the driver |
+| In Transit | Shipment on the way to the delivery location |
+| Delivered | Delivery completed and order closed |
+| Cancelled | Order cancelled before pickup and closed |
+
+### Customers and Locations
+
+- Customer and location records can be added, edited, searched
+  and deactivated.
+- Locations can belong to one customer or be shared by all customers,
+  and are marked as pickup only, delivery only or both.
+- Email addresses, phone numbers, provinces and postal codes are
+  validated, and postal codes are saved in the A1A 1A1 format.
+- Records are deactivated instead of deleted so existing order
+  history stays intact.
+- Customers and locations used by open orders cannot be deactivated.
+- A location used by an open order cannot change its customer or
+  change to a type that conflicts with that order.
+- Inactive customers and locations are hidden from the order form.
+
+### Equipment
+
+- Trucks, trailers and vans can be added, edited, searched
+  and deactivated.
+- Equipment numbers must be unique.
+- Equipment can be sent to maintenance or marked available.
+  The Assigned status is set automatically through dispatch.
+- Equipment on an active order cannot be sent to maintenance,
+  deactivated or changed to another type.
+
+### Reports
+
+- Totals for orders, deliveries, completion rate and late orders
+- Orders by status
+- Driver performance
+- Customer activity
+- Equipment usage by type and status
+- Late orders that are past their delivery time and not delivered
+- Optional date range filter based on pickup date
+- Printing through the browser
+
+### Dashboard Counts
+
+The dashboard displays live counts of open, active and completed
+orders and available equipment. Drivers see counts for their own
+deliveries only.
+
+## Operational API Endpoints
+
+All operational endpoints require a valid JWT.
+
+### Orders and Dispatch
+
+| Method | Endpoint | Access |
+| --- | --- | --- |
+| GET | /api/orders | Administrator, Dispatcher, Driver (assigned orders) |
+| GET | /api/orders/stats | Administrator, Dispatcher, Driver (assigned orders) |
+| GET | /api/orders/options | Administrator, Dispatcher |
+| GET | /api/orders/:id | Administrator, Dispatcher, Driver (assigned orders) |
+| POST | /api/orders | Administrator, Dispatcher |
+| PUT | /api/orders/:id | Administrator, Dispatcher |
+| PATCH | /api/orders/:id/assign | Administrator, Dispatcher |
+| PATCH | /api/orders/:id/status | Administrator, Dispatcher, Driver (assigned orders) |
+
+The order list accepts `search` and `status` query parameters.
+
+### Customers, Locations and Equipment
+
+| Method | Endpoint | Access |
+| --- | --- | --- |
+| GET | /api/customers | Administrator, Dispatcher |
+| POST | /api/customers | Administrator, Dispatcher |
+| PUT | /api/customers/:id | Administrator, Dispatcher |
+| PATCH | /api/customers/:id/active | Administrator, Dispatcher |
+| GET | /api/locations | Administrator, Dispatcher |
+| POST | /api/locations | Administrator, Dispatcher |
+| PUT | /api/locations/:id | Administrator, Dispatcher |
+| PATCH | /api/locations/:id/active | Administrator, Dispatcher |
+| GET | /api/equipment | Administrator, Dispatcher |
+| POST | /api/equipment | Administrator, Dispatcher |
+| PUT | /api/equipment/:id | Administrator, Dispatcher |
+| PATCH | /api/equipment/:id/status | Administrator, Dispatcher |
+| PATCH | /api/equipment/:id/active | Administrator, Dispatcher |
+
+All three lists accept a `search` query parameter.
+
+- Customers accept `status` (`active`, `inactive` or `all`).
+- Locations accept `status`, `customer` and `type`.
+- Equipment accepts `type`, `status` and `active`.
+
+### Reports
+
+| Method | Endpoint | Access |
+| --- | --- | --- |
+| GET | /api/reports/summary | Administrator, Dispatcher |
+
+The optional `from` and `to` query parameters filter orders
+by pickup date.
 
 ## Password Recovery Demonstration
 
@@ -371,6 +508,43 @@ JavaScript syntax validation was completed successfully for the
 authentication controller, authentication routes and all five
 frontend JavaScript files.
 
+## Operational Module Testing
+
+Automated API checks were run against a separate copy of the
+demonstration database so the main demonstration data was not
+changed. All 174 checks passed, covering:
+
+- Authentication and role restrictions on every operational endpoint
+- Driver access limited to assigned orders
+- Order creation, editing, search and status filtering
+- Field validation and error messages
+- Driver assignment, reassignment and equipment conflicts
+- Step-by-step driver status updates
+- Protection of delivered and cancelled orders
+- Equipment release after delivery and cancellation
+- Customer, location and equipment creation, editing, search
+  and filters
+- Duplicate customer name and equipment number rejection
+- Deactivation rules for records used by open orders
+- Inactive records hidden from the order form and dispatch
+- Equipment in maintenance blocked from dispatch
+- Report totals, date filtering and late order detection
+- Existing user management and health endpoints
+
+The following scenarios were also tested in the browser:
+
+- Dispatcher adding a customer and a location, then selecting
+  them on the order form
+- Dispatcher creating, editing and searching orders
+- Dispatcher assigning a driver, vehicle and trailer
+- Driver viewing assigned deliveries and updating the status
+- Dispatcher adding equipment and sending equipment to maintenance
+- Report generation with and without a date range
+- Administrator access to every navigation module, including
+  User Management
+- Driver navigation limited to Dashboard and Orders, with other
+  modules denied
+
 ## Current Limitations
 
 This application is developed for academic demonstration purposes.
@@ -392,9 +566,11 @@ access after logout and disabled password recovery demo mode.
 
 The simulated email inbox is not a production password recovery service.
 
-Operational module navigation is implemented, but operational
-functionality and corresponding backend authorization remain
-pending team integration.
+Late orders are based on the planned delivery date and time,
+because actual delivery times are not recorded.
+
+Reports are generated on request and can be printed through the
+browser, but are not exported to files.
 
 The application requires further security testing and configuration
 before production deployment.
@@ -418,11 +594,23 @@ The common dashboard is located in:
 
 Operational navigation is defined in dashboard.html.
 
-The openOperationalModule function in dashboard.js currently
-displays the operational module placeholders.
+The MODULE_SECTIONS object in dashboard.js connects each
+navigation item to its page section and loading function.
 
-Team members can integrate their assigned functionality using
-the existing navigation and dashboard structure.
+Operational frontend scripts are located in:
+
+- public/js/orders.js (orders, dispatch and shared request helpers)
+- public/js/records.js (shared form and table helpers)
+- public/js/customers.js
+- public/js/locations.js
+- public/js/equipment.js
+- public/js/reports.js
+
+Operational styles are located in public/css/orders.css and
+public/css/records.css.
+
+Backend logic is located in the controllers and routes folders,
+with shared validation helpers in utils/validation.js.
 
 New protected API routes should reuse the existing protect and
 authorize middleware where appropriate.
@@ -447,7 +635,12 @@ administrator approval functionality during integration.
 | Common frontend dashboard | Implemented and tested |
 | Role-based navigation | Implemented and tested |
 | Backend session verification | Implemented and tested |
-| Operational modules | Pending team integration |
+| Orders and dispatch | Implemented and tested |
+| Driver status updates | Implemented and tested |
+| Customers and locations | Implemented and tested |
+| Equipment management | Implemented and tested |
+| Reports | Implemented and tested |
+| Initial functional testing | Completed |
 | Integrated system testing | Pending |
 | Final demonstration video | Pending |
 | Final project documentation | Pending |

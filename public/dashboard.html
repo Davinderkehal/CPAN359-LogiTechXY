@@ -9,8 +9,14 @@
 
     <link rel="stylesheet" href="/css/dashboard.css">
     <link rel="stylesheet" href="/css/orders.css">
+    <link rel="stylesheet" href="/css/records.css">
 
     <script src="/js/orders.js" defer></script>
+    <script src="/js/records.js" defer></script>
+    <script src="/js/customers.js" defer></script>
+    <script src="/js/locations.js" defer></script>
+    <script src="/js/equipment.js" defer></script>
+    <script src="/js/reports.js" defer></script>
     <script src="/js/dashboard.js" defer></script>
 </head>
 
@@ -235,8 +241,18 @@
                             </tr>
 
                             <tr>
-                                <td>Customers, Locations, Equipment and Reports</td>
-                                <td>Integration Pending</td>
+                                <td>Customers and Locations</td>
+                                <td>Implemented</td>
+                            </tr>
+
+                            <tr>
+                                <td>Equipment</td>
+                                <td>Implemented</td>
+                            </tr>
+
+                            <tr>
+                                <td>Reports</td>
+                                <td>Implemented</td>
                             </tr>
                         </tbody>
 
@@ -589,28 +605,851 @@
 
             </section>
 
-            <!-- Operational Module Integration -->
-
-            <section id="moduleSection"
+            <section id="customersSection"
                 class="dashboard-section"
                 hidden>
 
                 <div class="page-heading">
 
-                    <h2 id="moduleTitle">Module</h2>
+                    <h2>Customers</h2>
 
-                    <p id="moduleDescription"></p>
+                    <p>
+                        Add, edit and search customer records and contact information.
+                    </p>
+
+                </div>
+
+                <div id="customerFormPanel"
+                    class="content-panel"
+                    hidden>
+
+                    <h3 id="customerFormTitle">New Customer</h3>
+
+                    <form id="customerForm" class="record-form">
+
+                        <div class="form-grid">
+
+                            <label>
+                                Company name
+                                <input type="text"
+                                    id="customerCompanyName"
+                                    maxlength="100"
+                                    required>
+                            </label>
+
+                            <label>
+                                Contact name
+                                <input type="text"
+                                    id="customerContactName"
+                                    maxlength="100"
+                                    required>
+                            </label>
+
+                            <label>
+                                Email
+                                <input type="email"
+                                    id="customerEmail"
+                                    maxlength="254">
+                            </label>
+
+                            <label>
+                                Phone
+                                <input type="tel"
+                                    id="customerPhone"
+                                    maxlength="20"
+                                    placeholder="416-555-0100">
+                            </label>
+
+                            <label>
+                                Street
+                                <input type="text"
+                                    id="customerStreet"
+                                    maxlength="150">
+                            </label>
+
+                            <label>
+                                City
+                                <input type="text"
+                                    id="customerCity"
+                                    maxlength="100">
+                            </label>
+
+                            <label>
+                                Province
+                                <select id="customerProvince"></select>
+                            </label>
+
+                            <label>
+                                Postal code
+                                <input type="text"
+                                    id="customerPostalCode"
+                                    maxlength="7"
+                                    placeholder="A1A 1A1">
+                            </label>
+
+                        </div>
+
+                        <div class="form-actions">
+
+                            <button type="submit"
+                                id="saveCustomerButton"
+                                class="action-button">
+                                Save Customer
+                            </button>
+
+                            <button type="button"
+                                id="cancelCustomerFormButton"
+                                class="secondary-button">
+                                Cancel
+                            </button>
+
+                        </div>
+
+                    </form>
 
                 </div>
 
                 <div class="content-panel">
 
-                    <h3>Module Integration Pending</h3>
+                    <div class="panel-heading">
+
+                        <h3>Customer Records</h3>
+
+                        <button id="newCustomerButton"
+                            class="action-button">
+                            New Customer
+                        </button>
+
+                    </div>
+
+                    <form id="customerSearchForm"
+                        class="record-toolbar"
+                        role="search">
+
+                        <input type="search"
+                            id="customerSearchInput"
+                            placeholder="Search by company, contact, email, phone or city"
+                            aria-label="Search customers">
+
+                        <select id="customerStatusFilter"
+                            aria-label="Filter customers by status">
+                            <option value="active">Active customers</option>
+                            <option value="inactive">Inactive customers</option>
+                            <option value="all">All customers</option>
+                        </select>
+
+                        <button type="submit" class="action-button">
+                            Search
+                        </button>
+
+                        <button type="button"
+                            id="clearCustomerSearchButton"
+                            class="secondary-button">
+                            Clear
+                        </button>
+
+                    </form>
+
+                    <div class="table-container">
+
+                        <table class="data-table records-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Company</th>
+                                    <th>Contact</th>
+                                    <th>Address</th>
+                                    <th>Orders</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="customersTableBody">
+
+                                <tr>
+                                    <td colspan="6">
+                                        Loading customers...
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section id="locationsSection"
+                class="dashboard-section"
+                hidden>
+
+                <div class="page-heading">
+
+                    <h2>Locations</h2>
 
                     <p>
-                        This module is reserved for operational
-                        functionality developed by the LogiTechXY team.
+                        Manage the pickup and delivery locations used on orders.
                     </p>
+
+                </div>
+
+                <div id="locationFormPanel"
+                    class="content-panel"
+                    hidden>
+
+                    <h3 id="locationFormTitle">New Location</h3>
+
+                    <form id="locationForm" class="record-form">
+
+                        <div class="form-grid">
+
+                            <label>
+                                Location name
+                                <input type="text"
+                                    id="locationLocationName"
+                                    maxlength="100"
+                                    required>
+                            </label>
+
+                            <label>
+                                Customer
+                                <select id="locationCustomer"></select>
+                            </label>
+
+                            <label>
+                                Location type
+                                <select id="locationLocationType" required>
+                                    <option value="Both">Pickup and delivery</option>
+                                    <option value="Pickup">Pickup only</option>
+                                    <option value="Delivery">Delivery only</option>
+                                </select>
+                            </label>
+
+                            <label>
+                                Street
+                                <input type="text"
+                                    id="locationStreet"
+                                    maxlength="150"
+                                    required>
+                            </label>
+
+                            <label>
+                                City
+                                <input type="text"
+                                    id="locationCity"
+                                    maxlength="100"
+                                    required>
+                            </label>
+
+                            <label>
+                                Province
+                                <select id="locationProvince" required></select>
+                            </label>
+
+                            <label>
+                                Postal code
+                                <input type="text"
+                                    id="locationPostalCode"
+                                    maxlength="7"
+                                    placeholder="A1A 1A1"
+                                    required>
+                            </label>
+
+                            <label>
+                                Site contact
+                                <input type="text"
+                                    id="locationContactName"
+                                    maxlength="100">
+                            </label>
+
+                            <label>
+                                Site phone
+                                <input type="tel"
+                                    id="locationPhone"
+                                    maxlength="20"
+                                    placeholder="416-555-0100">
+                            </label>
+
+                            <label class="form-wide">
+                                Instructions for drivers
+                                <textarea id="locationInstructions"
+                                    rows="3"
+                                    maxlength="300"></textarea>
+                            </label>
+
+                        </div>
+
+                        <div class="form-actions">
+
+                            <button type="submit"
+                                id="saveLocationButton"
+                                class="action-button">
+                                Save Location
+                            </button>
+
+                            <button type="button"
+                                id="cancelLocationFormButton"
+                                class="secondary-button">
+                                Cancel
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+                <div class="content-panel">
+
+                    <div class="panel-heading">
+
+                        <h3>Location Records</h3>
+
+                        <button id="newLocationButton"
+                            class="action-button">
+                            New Location
+                        </button>
+
+                    </div>
+
+                    <form id="locationSearchForm"
+                        class="record-toolbar"
+                        role="search">
+
+                        <input type="search"
+                            id="locationSearchInput"
+                            placeholder="Search by name, street, city or postal code"
+                            aria-label="Search locations">
+
+                        <select id="locationCustomerFilter"
+                            aria-label="Filter locations by customer">
+                            <option value="">All customers</option>
+                        </select>
+
+                        <select id="locationTypeFilter"
+                            aria-label="Filter locations by type">
+                            <option value="">All types</option>
+                            <option value="Pickup">Pickup only</option>
+                            <option value="Delivery">Delivery only</option>
+                            <option value="Both">Pickup and delivery</option>
+                        </select>
+
+                        <select id="locationStatusFilter"
+                            aria-label="Filter locations by status">
+                            <option value="active">Active locations</option>
+                            <option value="inactive">Inactive locations</option>
+                            <option value="all">All locations</option>
+                        </select>
+
+                        <button type="submit" class="action-button">
+                            Search
+                        </button>
+
+                        <button type="button"
+                            id="clearLocationSearchButton"
+                            class="secondary-button">
+                            Clear
+                        </button>
+
+                    </form>
+
+                    <div class="table-container">
+
+                        <table class="data-table records-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Location</th>
+                                    <th>Customer</th>
+                                    <th>Address</th>
+                                    <th>Site Contact</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="locationsTableBody">
+
+                                <tr>
+                                    <td colspan="6">
+                                        Loading locations...
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section id="equipmentSection"
+                class="dashboard-section"
+                hidden>
+
+                <div class="page-heading">
+
+                    <h2>Equipment</h2>
+
+                    <p>
+                        Manage trucks, trailers and vans, and track which
+                        units are available, assigned or in maintenance.
+                    </p>
+
+                </div>
+
+                <div id="equipmentFormPanel"
+                    class="content-panel"
+                    hidden>
+
+                    <h3 id="equipmentFormTitle">New Equipment</h3>
+
+                    <form id="equipmentForm" class="record-form">
+
+                        <div class="form-grid">
+
+                            <label>
+                                Equipment number
+                                <input type="text"
+                                    id="equipmentEquipmentNumber"
+                                    maxlength="20"
+                                    placeholder="TRK-006"
+                                    required>
+                            </label>
+
+                            <label>
+                                Type
+                                <select id="equipmentEquipmentType" required>
+                                    <option value="">Select type</option>
+                                    <option value="Truck">Truck</option>
+                                    <option value="Trailer">Trailer</option>
+                                    <option value="Van">Van</option>
+                                </select>
+                            </label>
+
+                            <label id="equipmentStatusField">
+                                Starting status
+                                <select id="equipmentStatus">
+                                    <option value="Available">Available</option>
+                                    <option value="Maintenance">Maintenance</option>
+                                </select>
+                            </label>
+
+                            <label>
+                                Make
+                                <input type="text"
+                                    id="equipmentMake"
+                                    maxlength="50">
+                            </label>
+
+                            <label>
+                                Model
+                                <input type="text"
+                                    id="equipmentModel"
+                                    maxlength="50">
+                            </label>
+
+                            <label>
+                                Year
+                                <input type="number"
+                                    id="equipmentYear"
+                                    min="1980"
+                                    step="1">
+                            </label>
+
+                            <label>
+                                License plate
+                                <input type="text"
+                                    id="equipmentLicensePlate"
+                                    maxlength="15">
+                            </label>
+
+                            <label class="form-wide">
+                                Notes
+                                <textarea id="equipmentNotes"
+                                    rows="3"
+                                    maxlength="500"></textarea>
+                            </label>
+
+                        </div>
+
+                        <div class="form-actions">
+
+                            <button type="submit"
+                                id="saveEquipmentButton"
+                                class="action-button">
+                                Save Equipment
+                            </button>
+
+                            <button type="button"
+                                id="cancelEquipmentFormButton"
+                                class="secondary-button">
+                                Cancel
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+                <div class="content-panel">
+
+                    <div class="panel-heading">
+
+                        <h3>Equipment Records</h3>
+
+                        <button id="newEquipmentButton"
+                            class="action-button">
+                            New Equipment
+                        </button>
+
+                    </div>
+
+                    <form id="equipmentSearchForm"
+                        class="record-toolbar"
+                        role="search">
+
+                        <input type="search"
+                            id="equipmentSearchInput"
+                            placeholder="Search by number, make, model or plate"
+                            aria-label="Search equipment">
+
+                        <select id="equipmentTypeFilter"
+                            aria-label="Filter equipment by type">
+                            <option value="">All types</option>
+                            <option value="Truck">Trucks</option>
+                            <option value="Trailer">Trailers</option>
+                            <option value="Van">Vans</option>
+                        </select>
+
+                        <select id="equipmentStatusFilter"
+                            aria-label="Filter equipment by status">
+                            <option value="">All statuses</option>
+                            <option value="Available">Available</option>
+                            <option value="Assigned">Assigned</option>
+                            <option value="Maintenance">Maintenance</option>
+                        </select>
+
+                        <select id="equipmentRecordFilter"
+                            aria-label="Filter active or inactive equipment">
+                            <option value="active">Active equipment</option>
+                            <option value="inactive">Inactive equipment</option>
+                            <option value="all">All equipment</option>
+                        </select>
+
+                        <button type="submit" class="action-button">
+                            Search
+                        </button>
+
+                        <button type="button"
+                            id="clearEquipmentSearchButton"
+                            class="secondary-button">
+                            Clear
+                        </button>
+
+                    </form>
+
+                    <div class="table-container">
+
+                        <table class="data-table records-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Unit</th>
+                                    <th>Vehicle Details</th>
+                                    <th>License Plate</th>
+                                    <th>Status</th>
+                                    <th>Current Order</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="equipmentTableBody">
+
+                                <tr>
+                                    <td colspan="6">
+                                        Loading equipment...
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section id="reportsSection"
+                class="dashboard-section"
+                hidden>
+
+                <div class="page-heading">
+
+                    <h2>Reports</h2>
+
+                    <p>
+                        Review order progress, driver performance, customer
+                        activity and equipment usage.
+                    </p>
+
+                </div>
+
+                <div class="content-panel report-filter-panel">
+
+                    <form id="reportFilterForm"
+                        class="record-toolbar report-toolbar">
+
+                        <label>
+                            From
+                            <input type="date" id="reportFromDate">
+                        </label>
+
+                        <label>
+                            To
+                            <input type="date" id="reportToDate">
+                        </label>
+
+                        <button type="submit" class="action-button">
+                            Generate Report
+                        </button>
+
+                        <button type="button"
+                            id="clearReportButton"
+                            class="secondary-button">
+                            All Dates
+                        </button>
+
+                        <button type="button"
+                            id="printReportButton"
+                            class="secondary-button">
+                            Print
+                        </button>
+
+                    </form>
+
+                    <p id="reportRangeNote" class="report-note">
+                        Dates filter orders by pickup date.
+                    </p>
+
+                </div>
+
+                <div class="dashboard-cards">
+
+                    <article class="summary-card">
+
+                        <h3>Total Orders</h3>
+                        <p id="reportTotalOrders" class="card-value">--</p>
+                        <span id="reportInProgressNote">Orders in this report</span>
+
+                    </article>
+
+                    <article class="summary-card">
+
+                        <h3>Delivered</h3>
+                        <p id="reportDelivered" class="card-value">--</p>
+                        <span id="reportWeightNote">Orders delivered</span>
+
+                    </article>
+
+                    <article class="summary-card">
+
+                        <h3>Completion Rate</h3>
+                        <p id="reportCompletionRate" class="card-value">--</p>
+                        <span>Delivered out of orders not cancelled</span>
+
+                    </article>
+
+                    <article class="summary-card">
+
+                        <h3>Late Orders</h3>
+                        <p id="reportLateOrders" class="card-value">--</p>
+                        <span>Past the delivery time and not delivered</span>
+
+                    </article>
+
+                </div>
+
+                <div class="report-grid">
+
+                    <div class="content-panel">
+
+                        <h3>Orders by Status</h3>
+
+                        <div class="table-container">
+
+                            <table class="data-table report-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Status</th>
+                                        <th>Orders</th>
+                                        <th>Share</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="reportStatusBody">
+
+                                    <tr>
+                                        <td colspan="3">
+                                            Loading report...
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                    <div class="content-panel">
+
+                        <h3>Driver Performance</h3>
+
+                        <div class="table-container">
+
+                            <table class="data-table report-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Driver</th>
+                                        <th>Active</th>
+                                        <th>Delivered</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="reportDriversBody">
+
+                                    <tr>
+                                        <td colspan="4">
+                                            Loading report...
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                    <div class="content-panel">
+
+                        <h3>Customer Activity</h3>
+
+                        <div class="table-container">
+
+                            <table class="data-table report-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <th>Open</th>
+                                        <th>Delivered</th>
+                                        <th>Cancelled</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="reportCustomersBody">
+
+                                    <tr>
+                                        <td colspan="5">
+                                            Loading report...
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                    <div class="content-panel">
+
+                        <h3>Equipment Usage</h3>
+
+                        <p id="reportEquipmentNote" class="report-note"></p>
+
+                        <div class="table-container">
+
+                            <table class="data-table report-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>Total</th>
+                                        <th>Available</th>
+                                        <th>Assigned</th>
+                                        <th>Maintenance</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="reportEquipmentBody">
+
+                                    <tr>
+                                        <td colspan="5">
+                                            Loading report...
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="content-panel">
+
+                    <h3>Late Orders</h3>
+
+                    <div class="table-container">
+
+                        <table class="data-table report-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Order</th>
+                                    <th>Customer</th>
+                                    <th>Driver</th>
+                                    <th>Status</th>
+                                    <th>Due</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="reportLateBody">
+
+                                <tr>
+                                    <td colspan="5">
+                                        Loading report...
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
 
                 </div>
 

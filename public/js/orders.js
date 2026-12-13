@@ -120,7 +120,7 @@ function setText(elementId, text) {
     }
 }
 
-function showOrderMessage(message, type) {
+function showPageMessage(message, type) {
     showMessage(message, type);
 
     document.getElementById("dashboardMessage")
@@ -316,7 +316,7 @@ async function loadOrders() {
         renderOrders(orders, Boolean(search || status));
     } catch (error) {
         showTableMessage("ordersTableBody", 7, "Orders could not be loaded.");
-        showOrderMessage(error.message, "error");
+        showPageMessage(error.message, "error");
     }
 }
 
@@ -446,11 +446,11 @@ async function updateDeliveryStatus(order, nextStatus, button) {
             }
         );
 
-        showOrderMessage(data.message, "success");
+        showPageMessage(data.message, "success");
 
         await Promise.all([loadOrders(), loadOrderStats()]);
     } catch (error) {
-        showOrderMessage(error.message, "error");
+        showPageMessage(error.message, "error");
 
         button.disabled = false;
         button.textContent = `Mark as ${nextStatus}`;
@@ -555,7 +555,7 @@ async function openOrderForm(order) {
     try {
         await loadOrderOptions();
     } catch (error) {
-        showOrderMessage(error.message, "error");
+        showPageMessage(error.message, "error");
         return;
     }
 
@@ -670,7 +670,7 @@ async function saveOrder(event) {
     const validationError = validateOrderForm(values);
 
     if (validationError) {
-        showOrderMessage(validationError, "error");
+        showPageMessage(validationError, "error");
         return;
     }
 
@@ -692,11 +692,11 @@ async function saveOrder(event) {
 
         closeOrderForm();
 
-        showOrderMessage(data.message, "success");
+        showPageMessage(data.message, "success");
 
         await Promise.all([loadOrders(), loadOrderStats()]);
     } catch (error) {
-        showOrderMessage(error.message, "error");
+        showPageMessage(error.message, "error");
     } finally {
         saveButton.disabled = false;
         saveButton.textContent = "Save Order";
@@ -733,7 +733,7 @@ async function loadDispatch() {
         showTableMessage("pendingDispatchBody", 7, "Orders could not be loaded.");
         showTableMessage("assignedDispatchBody", 7, "Orders could not be loaded.");
 
-        showOrderMessage(error.message, "error");
+        showPageMessage(error.message, "error");
     } finally {
         refreshButton.disabled = false;
     }
@@ -870,7 +870,7 @@ function renderDispatchRows(tableBodyId, orders, emptyMessage) {
 
 async function assignDispatchOrder(order, assignment, button) {
     if (!assignment.driver) {
-        showOrderMessage(`Select a driver for order ${order.orderNumber}.`, "error");
+        showPageMessage(`Select a driver for order ${order.orderNumber}.`, "error");
         return;
     }
 
@@ -888,11 +888,11 @@ async function assignDispatchOrder(order, assignment, button) {
             }
         );
 
-        showOrderMessage(data.message, "success");
+        showPageMessage(data.message, "success");
 
         await Promise.all([loadDispatch(), loadOrderStats()]);
     } catch (error) {
-        showOrderMessage(error.message, "error");
+        showPageMessage(error.message, "error");
 
         button.disabled = false;
         button.textContent = originalText;
@@ -920,11 +920,11 @@ async function cancelDispatchOrder(order, button) {
             }
         );
 
-        showOrderMessage(data.message, "success");
+        showPageMessage(data.message, "success");
 
         await Promise.all([loadDispatch(), loadOrderStats()]);
     } catch (error) {
-        showOrderMessage(error.message, "error");
+        showPageMessage(error.message, "error");
 
         button.disabled = false;
         button.textContent = "Cancel Order";

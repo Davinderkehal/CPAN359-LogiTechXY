@@ -147,6 +147,10 @@ function initializeDashboard() {
     }
 
     setupOrdersModule();
+    setupCustomersModule();
+    setupLocationsModule();
+    setupEquipmentModule();
+    setupReportsModule();
 
     loadOrderStats();
 }
@@ -170,6 +174,15 @@ function showMessage(message, type) {
 // ========================================
 // Role-Based Navigation
 // ========================================
+
+const MODULE_SECTIONS = {
+    orders: ["ordersSection", () => loadOrders()],
+    dispatch: ["dispatchSection", () => loadDispatch()],
+    customers: ["customersSection", () => loadCustomers()],
+    locations: ["locationsSection", () => loadLocationsPage()],
+    equipment: ["equipmentSection", () => loadEquipment()],
+    reports: ["reportsSection", () => loadReport()]
+};
 
 function openSection(button) {
 
@@ -227,76 +240,16 @@ function openSection(button) {
 
         loadUsers();
 
-    } else if (section === "orders") {
+    } else if (MODULE_SECTIONS[section]) {
 
-        document.getElementById("ordersSection")
+        const [sectionId, loadSection] = MODULE_SECTIONS[section];
+
+        document.getElementById(sectionId)
             .hidden = false;
 
-        loadOrders();
-
-    } else if (section === "dispatch") {
-
-        document.getElementById("dispatchSection")
-            .hidden = false;
-
-        loadDispatch();
-
-    } else {
-
-        openOperationalModule(section);
+        loadSection();
 
     }
-}
-
-// ========================================
-// Operational Module Placeholders
-// ========================================
-
-function openOperationalModule(section) {
-
-    const modules = {
-
-        customers: {
-            title: "Customers",
-            description:
-                "Manage customer records and contact information."
-        },
-
-        locations: {
-            title: "Locations",
-            description:
-                "Manage pickup and delivery locations."
-        },
-
-        equipment: {
-            title: "Equipment",
-            description:
-                "Manage vehicles and transportation equipment."
-        },
-
-        reports: {
-            title: "Reports",
-            description:
-                "View logistics and operational reports."
-        }
-
-    };
-
-    const selectedModule = modules[section];
-
-    if (!selectedModule) {
-        return;
-    }
-
-    document.getElementById("moduleTitle")
-        .textContent = selectedModule.title;
-
-    document.getElementById("moduleDescription")
-        .textContent = selectedModule.description;
-
-    document.getElementById("moduleSection")
-        .hidden = false;
-
 }
 
 // ========================================
