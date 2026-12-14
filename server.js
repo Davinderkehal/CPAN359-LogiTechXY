@@ -4,6 +4,11 @@ const dotenv = require("dotenv");
 const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
+const orderRoutes = require("./routes/orderRoutes");
+const customerRoutes = require("./routes/customerRoutes");
+const locationRoutes = require("./routes/locationRoutes");
+const equipmentRoutes = require("./routes/equipmentRoutes");
+const reportRoutes = require("./routes/reportRoutes");
 
 dotenv.config();
 
@@ -19,6 +24,12 @@ app.use("/api/auth", authRoutes);
 
 // User management API routes
 app.use("/api/users", userRoutes);
+
+app.use("/api/orders", orderRoutes);
+app.use("/api/customers", customerRoutes);
+app.use("/api/locations", locationRoutes);
+app.use("/api/equipment", equipmentRoutes);
+app.use("/api/reports", reportRoutes);
 
 // Welcome API endpoint
 app.get("/api", (req, res) => {

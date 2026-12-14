@@ -1,0 +1,141 @@
+.records-table {
+    min-width: 980px;
+}
+
+.report-table th,
+.report-table td {
+    padding: 12px 10px;
+    font-size: 15px;
+}
+
+.report-table td:first-child .cell-main {
+    white-space: normal;
+}
+
+.record-inactive {
+    background-color: #f1f5f9;
+    color: #475569;
+}
+
+.equipment-available {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.equipment-assigned {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.equipment-maintenance {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.record-toolbar input[type="search"] {
+    flex: 1 1 220px;
+}
+
+.record-toolbar select {
+    flex: 0 1 175px;
+}
+
+.badge-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.report-toolbar {
+    align-items: flex-end;
+    margin-bottom: 0;
+}
+
+.report-toolbar label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #142c46;
+}
+
+.content-panel .report-note {
+    margin: 14px 0 0;
+    font-size: 15px;
+}
+
+.report-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 25px;
+}
+
+.report-grid .content-panel h3 + .report-note {
+    margin: -10px 0 16px;
+}
+
+.number-cell {
+    font-variant-numeric: tabular-nums;
+}
+
+.report-share {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.report-bar {
+    flex: 1 1 auto;
+    min-width: 80px;
+    height: 10px;
+    border-radius: 999px;
+    background-color: #e2e8f0;
+    overflow: hidden;
+}
+
+.report-bar-fill {
+    display: block;
+    height: 100%;
+    background-color: #365b7d;
+}
+
+@media (max-width: 1200px) {
+
+    .report-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media print {
+
+    body {
+        background-color: #ffffff;
+    }
+
+    .dashboard-header,
+    .sidebar,
+    .dashboard-footer,
+    .dashboard-message,
+    .report-toolbar button {
+        display: none;
+    }
+
+    .dashboard-content {
+        padding: 0;
+    }
+
+    .content-panel,
+    .summary-card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        break-inside: avoid;
+    }
+
+    .data-table th,
+    .status-badge,
+    .report-bar-fill {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
