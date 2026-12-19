@@ -33,6 +33,11 @@ const userSchema = new mongoose.Schema(
             default: false
         },
 
+        deactivatedAt: {
+            type: Date,
+            default: null
+        },
+
         failedLoginAttempts: {
             type: Number,
             default: 0

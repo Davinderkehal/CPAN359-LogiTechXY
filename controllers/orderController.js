@@ -13,6 +13,8 @@ const ACTIVE_STATUSES = ["Assigned", "Picked Up", "In Transit"];
 
 const CLOSED_STATUSES = ["Delivered", "Cancelled"];
 
+const ACTIVE_FILTER = "Active";
+
 const DRIVER_NEXT_STATUS = {
     "Assigned": "Picked Up",
     "Picked Up": "In Transit",
@@ -73,6 +75,22 @@ function parseDate(value) {
     const date = new Date(value);
 
     return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function recordStatus(order, user, note) {
+    order.statusHistory.push({
+        status: order.status,
+        note,
+        changedBy: user._id
+    });
+}
+
+function describeAssignment(driverName, equipment) {
+    const units = equipment
+        .map((item) => item.equipmentNumber)
+        .join(", ");
+
+    return units ? `${driverName} with ${units}` : driverName;
 }
 
 async function findPopulatedOrder(orderId) {
@@ -263,14 +281,16 @@ const getOrders = async (req, res) => {
         if (status !== undefined && status !== "") {
             if (
                 typeof status !== "string" ||
-                !ORDER_STATUSES.includes(status)
+                ![...ORDER_STATUSES, ACTIVE_FILTER].includes(status)
             ) {
                 return res.status(400).json({
                     message: "Invalid order status filter."
                 });
             }
 
-            filter.status = status;
+            filter.status = status === ACTIVE_FILTER
+                ? { $in: ACTIVE_STATUSES }
+                : status;
         }
 
         if (typeof search === "string" && search.trim()) {
@@ -334,6 +354,55 @@ const getOrderById = async (req, res) => {
     } catch (error) {
         res.status(500).json({
             message: "Unable to retrieve the order."
+        });
+    }
+};
+
+const getOrderHistory = async (req, res) => {
+    try {
+        if (!isValidId(req.params.id)) {
+            return res.status(404).json({
+                message: "Order not found."
+            });
+        }
+
+        const order = await Order.findOne({
+            _id: req.params.id,
+            isActive: true
+        })
+            .select("orderNumber status statusHistory")
+            .populate("statusHistory.changedBy", "name role")
+            .lean();
+
+        if (!order) {
+            return res.status(404).json({
+                message: "Order not found."
+            });
+        }
+
+        const history = order.statusHistory || [];
+
+        res.json({
+            orderNumber: order.orderNumber,
+            status: order.status,
+            complete:
+                history.length > 0 && history[0].status === "Pending",
+            history: history.map((entry) => ({
+                status: entry.status,
+                note: entry.note || "",
+                changedAt: entry.changedAt,
+                changedBy: entry.changedBy
+                    ? {
+                        name: entry.changedBy.name,
+                        role: entry.changedBy.role
+                    }
+                    : null
+            }))
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Unable to retrieve the status history."
         });
     }
 };
@@ -486,7 +555,12 @@ const createOrder = async (req, res) => {
                 order = await Order.create({
                     ...values,
                     orderNumber: await generateOrderNumber(),
-                    status: "Pending"
+                    status: "Pending",
+                    statusHistory: [{
+                        status: "Pending",
+                        note: "Order created",
+                        changedBy: req.user._id
+                    }]
                 });
             } catch (error) {
                 if (error.code !== 11000) {
@@ -582,7 +656,9 @@ const assignOrder = async (req, res) => {
         const order = await Order.findOne({
             _id: req.params.id,
             isActive: true
-        });
+        })
+            .select("+statusHistory")
+            .populate("driver", "name");
 
         if (!order) {
             return res.status(404).json({
@@ -666,11 +742,41 @@ const assignOrder = async (req, res) => {
 
         const previousEquipment = order.equipment.map(String);
         const isReassignment = order.status === "Assigned";
+        const previousDriver = order.driver;
+
+        const sameDriver =
+            Boolean(previousDriver) &&
+            previousDriver._id.equals(driver._id);
+
+        if (
+            isReassignment &&
+            sameDriver &&
+            previousEquipment.length === equipmentIds.length &&
+            previousEquipment.every((id) => equipmentIds.includes(id))
+        ) {
+            return res.status(400).json({
+                message: `Order ${order.orderNumber} already has this driver and equipment. Choose a different driver or equipment to reassign it.`
+            });
+        }
+
+        const assignment = describeAssignment(driver.name, equipment);
+
+        let note = `Assigned to ${assignment}`;
+
+        if (isReassignment && sameDriver) {
+            note = equipment.length > 0
+                ? `Equipment changed: ${assignment}`
+                : `Equipment removed: ${assignment}`;
+        } else if (isReassignment && previousDriver) {
+            note = `Reassigned from ${previousDriver.name} to ${assignment}`;
+        }
 
         order.driver = driver._id;
         order.dispatcher = req.user._id;
         order.equipment = equipmentIds;
         order.status = "Assigned";
+
+        recordStatus(order, req.user, note);
 
         await order.save();
 
@@ -688,10 +794,16 @@ const assignOrder = async (req, res) => {
             order._id
         );
 
+        let message = `Order ${order.orderNumber} was assigned to ${driver.name}.`;
+
+        if (isReassignment) {
+            message = sameDriver
+                ? `Equipment for order ${order.orderNumber} was updated.`
+                : `Order ${order.orderNumber} was reassigned to ${driver.name}.`;
+        }
+
         res.json({
-            message: isReassignment
-                ? `Order ${order.orderNumber} was reassigned to ${driver.name}.`
-                : `Order ${order.orderNumber} was assigned to ${driver.name}.`,
+            message,
             order: await findPopulatedOrder(order._id)
         });
 
@@ -713,7 +825,7 @@ const updateOrderStatus = async (req, res) => {
         const order = await Order.findOne({
             _id: req.params.id,
             ...visibleOrdersFilter(req.user)
-        });
+        }).select("+statusHistory");
 
         if (!order) {
             return res.status(404).json({
@@ -754,6 +866,14 @@ const updateOrderStatus = async (req, res) => {
 
         order.status = status;
 
+        recordStatus(
+            order,
+            req.user,
+            status === "Cancelled"
+                ? "Order cancelled"
+                : "Updated by the driver"
+        );
+
         await order.save();
 
         if (CLOSED_STATUSES.includes(status)) {
@@ -775,6 +895,7 @@ const updateOrderStatus = async (req, res) => {
 module.exports = {
     getOrders,
     getOrderById,
+    getOrderHistory,
     getOrderStats,
     getOrderOptions,
     createOrder,

@@ -13,6 +13,8 @@
 
     <script src="/js/orders.js" defer></script>
     <script src="/js/records.js" defer></script>
+    <script src="/js/history.js" defer></script>
+    <script src="/js/users.js" defer></script>
     <script src="/js/customers.js" defer></script>
     <script src="/js/locations.js" defer></script>
     <script src="/js/equipment.js" defer></script>
@@ -148,6 +150,12 @@
                         <p id="totalUsers" class="card-value">--</p>
                         <span>Total registered accounts</span>
 
+                        <button type="button"
+                            class="card-link"
+                            data-open="users">
+                            View users
+                        </button>
+
                     </article>
 
                     <article class="summary-card"
@@ -157,6 +165,14 @@
                         <h3>Pending Approvals</h3>
                         <p id="pendingUsers" class="card-value">--</p>
                         <span>Accounts awaiting approval</span>
+
+                        <button type="button"
+                            class="card-link"
+                            data-open="users"
+                            data-filter="userStatusFilter"
+                            data-value="Pending Approval">
+                            View pending accounts
+                        </button>
 
                     </article>
 
@@ -168,6 +184,14 @@
                         <p id="openOrdersCount" class="card-value">--</p>
                         <span>Pending orders waiting for a driver</span>
 
+                        <button type="button"
+                            class="card-link"
+                            data-open="orders"
+                            data-filter="orderStatusFilter"
+                            data-value="Pending">
+                            View open orders
+                        </button>
+
                     </article>
 
                     <article class="summary-card">
@@ -178,6 +202,14 @@
                             Assigned, picked up or in transit
                         </span>
 
+                        <button type="button"
+                            class="card-link"
+                            data-open="orders"
+                            data-filter="orderStatusFilter"
+                            data-value="Active">
+                            View active orders
+                        </button>
+
                     </article>
 
                     <article class="summary-card">
@@ -187,6 +219,14 @@
                         <span id="completedOrdersNote">
                             Orders marked as delivered
                         </span>
+
+                        <button type="button"
+                            class="card-link"
+                            data-open="orders"
+                            data-filter="orderStatusFilter"
+                            data-value="Delivered">
+                            View completed orders
+                        </button>
 
                     </article>
 
@@ -199,6 +239,14 @@
                         <span id="availableEquipmentNote">
                             Ready to be assigned
                         </span>
+
+                        <button type="button"
+                            class="card-link"
+                            data-open="equipment"
+                            data-filter="equipmentStatusFilter"
+                            data-value="Available">
+                            View available equipment
+                        </button>
 
                     </article>
 
@@ -273,8 +321,85 @@
                     <h2>User Management</h2>
 
                     <p>
-                        View registered users and approve new accounts.
+                        Create user accounts, assign roles, approve new
+                        registrations and deactivate accounts.
                     </p>
+
+                </div>
+
+                <div id="accountFormPanel"
+                    class="content-panel"
+                    hidden>
+
+                    <h3 id="accountFormTitle">New User Account</h3>
+
+                    <form id="accountForm"
+                        class="record-form"
+                        autocomplete="off">
+
+                        <div class="form-grid">
+
+                            <label>
+                                Full name
+                                <input type="text"
+                                    id="accountName"
+                                    maxlength="100"
+                                    required>
+                            </label>
+
+                            <label>
+                                Email
+                                <input type="email"
+                                    id="accountEmail"
+                                    maxlength="254"
+                                    required>
+                            </label>
+
+                            <label>
+                                Role
+                                <select id="accountRole" required>
+                                    <option value="">Select role</option>
+                                    <option value="admin">Administrator</option>
+                                    <option value="dispatcher">Dispatcher</option>
+                                    <option value="driver">Driver</option>
+                                </select>
+                            </label>
+
+                            <label id="accountPasswordField">
+                                Temporary password
+                                <input type="password"
+                                    id="accountPassword"
+                                    minlength="8"
+                                    placeholder="Minimum 8 characters"
+                                    autocomplete="new-password"
+                                    required>
+                            </label>
+
+                            <label id="accountShowPasswordField"
+                                class="checkbox-field">
+                                <input type="checkbox" id="accountShowPassword">
+                                Show password
+                            </label>
+
+                        </div>
+
+                        <div class="form-actions">
+
+                            <button type="submit"
+                                id="saveAccountButton"
+                                class="action-button">
+                                Save Account
+                            </button>
+
+                            <button type="button"
+                                id="cancelAccountFormButton"
+                                class="secondary-button">
+                                Cancel
+                            </button>
+
+                        </div>
+
+                    </form>
 
                 </div>
 
@@ -284,12 +409,58 @@
 
                         <h3>Registered Users</h3>
 
-                        <button id="refreshUsersButton"
-                            class="action-button">
-                            Refresh Users
-                        </button>
+                        <div class="panel-actions">
+
+                            <button id="refreshUsersButton"
+                                class="secondary-button">
+                                Refresh Users
+                            </button>
+
+                            <button id="newUserButton"
+                                class="action-button">
+                                New User
+                            </button>
+
+                        </div>
 
                     </div>
+
+                    <form id="userSearchForm"
+                        class="record-toolbar"
+                        role="search">
+
+                        <input type="search"
+                            id="userSearchInput"
+                            placeholder="Search by name or email"
+                            aria-label="Search users">
+
+                        <select id="userRoleFilter"
+                            aria-label="Filter users by role">
+                            <option value="">All roles</option>
+                            <option value="admin">Administrators</option>
+                            <option value="dispatcher">Dispatchers</option>
+                            <option value="driver">Drivers</option>
+                        </select>
+
+                        <select id="userStatusFilter"
+                            aria-label="Filter users by status">
+                            <option value="">All statuses</option>
+                            <option value="Active">Active</option>
+                            <option value="Pending Approval">Pending approval</option>
+                            <option value="Deactivated">Deactivated</option>
+                        </select>
+
+                        <button type="submit" class="action-button">
+                            Search
+                        </button>
+
+                        <button type="button"
+                            id="clearUserSearchButton"
+                            class="secondary-button">
+                            Clear
+                        </button>
+
+                    </form>
 
                     <div class="table-container">
 
@@ -448,6 +619,7 @@
                         <select id="orderStatusFilter"
                             aria-label="Filter orders by status">
                             <option value="">All statuses</option>
+                            <option value="Active">Active (assigned to in transit)</option>
                             <option value="Pending">Pending</option>
                             <option value="Assigned">Assigned</option>
                             <option value="Picked Up">Picked Up</option>
@@ -1458,6 +1630,45 @@
         </main>
 
     </div>
+
+    <dialog id="historyDialog"
+        class="record-dialog"
+        aria-labelledby="historyTitle">
+
+        <div class="panel-heading">
+
+            <h3 id="historyTitle">Status History</h3>
+
+            <button type="button"
+                id="closeHistoryButton"
+                class="secondary-button">
+                Close
+            </button>
+
+        </div>
+
+        <p id="historyNote" class="dialog-note"></p>
+
+        <div class="table-container">
+
+            <table class="data-table history-table">
+
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Details</th>
+                        <th>Changed By</th>
+                        <th>Date and Time</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historyTableBody"></tbody>
+
+            </table>
+
+        </div>
+
+    </dialog>
 
     <!-- Application Footer -->
 

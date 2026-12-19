@@ -147,6 +147,8 @@ The authentication module supports:
 - New user registration
 - Duplicate email prevention
 - Administrator account approval
+- Administrator account creation, role changes and deactivation
+- Immediate loss of access when an account is deactivated
 - Secure password hashing
 - JWT-based authentication
 - Role-based authorization
@@ -161,7 +163,8 @@ The authentication module supports:
 - Browser session clearing during logout
 
 Newly registered users receive the driver role and remain inactive
-until approved by an administrator.
+until approved by an administrator. Administrators can also create
+active accounts directly with any role.
 
 The dashboard retrieves the authenticated user's current identity,
 role and active account status through the protected session endpoint.
@@ -203,13 +206,16 @@ Frontend functionality includes:
 - Backend session verification
 - Role-based navigation
 - Live registered user and pending approval counts
-- Administrator user management table
+- Administrator user management table with search and filters
+- Administrator account creation, editing and deactivation
 - Administrator account approval with confirmation
 - Automatic refresh after account approval
 - Live order and equipment counts on the dashboard
+- Dashboard counts that open the matching list
 - Order creation, editing, search and status filtering
 - Dispatch assignment, reassignment and cancellation
 - Driver delivery status updates with confirmation
+- Order status history with the user, date and time of each change
 - Customer, location and equipment management with search and filters
 - Operational reports with date filtering and printing
 - Logout functionality
@@ -246,6 +252,9 @@ Drivers can only view and update orders that are assigned to them.
 | GET | /api/auth/me | Authenticated user |
 | GET | /api/users | Administrator |
 | PATCH | /api/users/:id/approve | Administrator |
+| POST | /api/users | Administrator |
+| PUT | /api/users/:id | Administrator |
+| PATCH | /api/users/:id/active | Administrator |
 | GET | /api/health | Public |
 
 Protected endpoints require a valid JWT in the request header:
@@ -258,6 +267,18 @@ The session endpoint verifies the JWT and retrieves the current
 user information from MongoDB.
 
 ## Operational Modules
+
+### User Management
+
+- Administrators create accounts with a role and a temporary password.
+- Names, email addresses and roles can be edited.
+- Accounts can be deactivated and reactivated. A deactivated user
+  cannot sign in, and any open session stops working immediately.
+- Drivers with active orders cannot be deactivated or moved to
+  another role until their orders are reassigned or completed.
+- Administrators cannot deactivate their own account or change
+  their own role.
+- New registrations still wait for administrator approval.
 
 ### Orders
 
@@ -274,6 +295,8 @@ user information from MongoDB.
 - Pending orders are assigned a driver, a vehicle and an optional
   trailer.
 - Orders can be reassigned until the driver marks them as picked up.
+  The order moves from the previous driver's list to the new driver's
+  list, and the change is recorded in the status history.
 - Equipment that is in maintenance or already on another active
   order cannot be selected.
 - Pending and assigned orders can be cancelled.
@@ -298,6 +321,17 @@ or cancelled.
 | In Transit | Shipment on the way to the delivery location |
 | Delivered | Delivery completed and order closed |
 | Cancelled | Order cancelled before pickup and closed |
+
+### Order Status History
+
+- Administrators and dispatchers open the history of an order from
+  the Orders page.
+- Each entry shows the status, what changed, who made the change
+  and the date and time.
+- Creation, assignment, reassignment, equipment changes, driver
+  updates and cancellation are recorded automatically.
+- Orders created before this feature was added only show changes
+  made afterwards.
 
 ### Customers and Locations
 
@@ -341,6 +375,10 @@ The dashboard displays live counts of open, active and completed
 orders and available equipment. Drivers see counts for their own
 deliveries only.
 
+Selecting a count opens the matching list. For example, Active Orders
+opens the Orders page filtered to assigned, picked up and in transit
+orders.
+
 ## Operational API Endpoints
 
 All operational endpoints require a valid JWT.
@@ -357,8 +395,11 @@ All operational endpoints require a valid JWT.
 | PUT | /api/orders/:id | Administrator, Dispatcher |
 | PATCH | /api/orders/:id/assign | Administrator, Dispatcher |
 | PATCH | /api/orders/:id/status | Administrator, Dispatcher, Driver (assigned orders) |
+| GET | /api/orders/:id/history | Administrator, Dispatcher |
 
 The order list accepts `search` and `status` query parameters.
+The status value `Active` returns assigned, picked up and in
+transit orders.
 
 ### Customers, Locations and Equipment
 
@@ -512,13 +553,17 @@ frontend JavaScript files.
 
 Automated API checks were run against a separate copy of the
 demonstration database so the main demonstration data was not
-changed. All 174 checks passed, covering:
+changed. All 261 checks passed, covering:
 
 - Authentication and role restrictions on every operational endpoint
 - Driver access limited to assigned orders
 - Order creation, editing, search and status filtering
 - Field validation and error messages
 - Driver assignment, reassignment and equipment conflicts
+- Status history entries, order and access restrictions
+- Dashboard counts matching the lists they open for each role
+- User account creation, editing, role changes, deactivation
+  and reactivation
 - Step-by-step driver status updates
 - Protection of delivered and cancelled orders
 - Equipment release after delivery and cancellation
@@ -538,6 +583,9 @@ The following scenarios were also tested in the browser:
 - Dispatcher creating, editing and searching orders
 - Dispatcher assigning a driver, vehicle and trailer
 - Driver viewing assigned deliveries and updating the status
+- Administrator creating, filtering and deactivating user accounts
+- Reassigning an order and viewing the change in its history
+- Opening order lists from the dashboard counts
 - Dispatcher adding equipment and sending equipment to maintenance
 - Report generation with and without a date range
 - Administrator access to every navigation module, including
@@ -566,8 +614,8 @@ access after logout and disabled password recovery demo mode.
 
 The simulated email inbox is not a production password recovery service.
 
-Late orders are based on the planned delivery date and time,
-because actual delivery times are not recorded.
+Late orders are based on the planned delivery date and time and
+only include orders that have not been delivered.
 
 Reports are generated on request and can be printed through the
 browser, but are not exported to files.
@@ -605,6 +653,8 @@ Operational frontend scripts are located in:
 - public/js/locations.js
 - public/js/equipment.js
 - public/js/reports.js
+- public/js/users.js
+- public/js/history.js
 
 Operational styles are located in public/css/orders.css and
 public/css/records.css.
@@ -632,11 +682,14 @@ administrator approval functionality during integration.
 | Account locking | Implemented and tested |
 | Password recovery | Implemented and demonstrated |
 | Administrator account approval | Implemented and tested |
+| User account management | Implemented and tested |
 | Common frontend dashboard | Implemented and tested |
 | Role-based navigation | Implemented and tested |
 | Backend session verification | Implemented and tested |
 | Orders and dispatch | Implemented and tested |
 | Driver status updates | Implemented and tested |
+| Order status history | Implemented and tested |
+| Dashboard order lists | Implemented and tested |
 | Customers and locations | Implemented and tested |
 | Equipment management | Implemented and tested |
 | Reports | Implemented and tested |

@@ -378,6 +378,8 @@ function renderOrders(orders, isFiltered) {
 
         const actionCell = document.createElement("td");
 
+        actionCell.className = "action-cell";
+
         if (isDriver) {
             const nextStatus = NEXT_DRIVER_STATUS[order.status];
 
@@ -396,19 +398,20 @@ function renderOrders(orders, isFiltered) {
                 actionCell.textContent =
                     order.status === "Delivered" ? "Completed" : "No action";
             }
-        } else if (!CLOSED_ORDER_STATUSES.includes(order.status)) {
-            const editButton = document.createElement("button");
-
-            editButton.className = "secondary-button";
-            editButton.textContent = "Edit";
-
-            editButton.addEventListener("click", () => {
-                openOrderForm(order);
-            });
-
-            actionCell.appendChild(editButton);
         } else {
-            actionCell.textContent = "Closed";
+            if (!CLOSED_ORDER_STATUSES.includes(order.status)) {
+                actionCell.appendChild(
+                    createButton("Edit", "secondary-button", () => {
+                        openOrderForm(order);
+                    })
+                );
+            }
+
+            actionCell.appendChild(
+                createButton("History", "secondary-button", () => {
+                    openOrderHistory(order);
+                })
+            );
         }
 
         row.append(
