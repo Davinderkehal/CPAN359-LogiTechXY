@@ -16,6 +16,7 @@ the main backlog with estimates and acceptance conditions.
   story points, and pre- and post-conditions.
 - Recalculated the total estimated size of the backlog.
 
+
 ## Revised Product Backlog
 
 | Rank | Story ID | Story title | Priority | Points | Status |
@@ -30,25 +31,50 @@ the main backlog with estimates and acceptance conditions.
 | 8 | US-04 | Edit delivery order | Must have | 3 | Completed |
 | 9 | US-05 | Search delivery orders | Must have | 3 | Completed |
 | 10 | US-08.1 | Dashboard order counts | Must have | 3 | Completed |
-| 11 | US-14 | Manage customers | Should have | 3 | Completed |
-| 12 | US-15 | Manage locations | Should have | 5 | Completed |
-| 13 | US-16 | Manage equipment | Should have | 5 | Completed |
-| 14 | US-09 | Manage user accounts | Should have | 5 | Completed |
-| 15 | US-06.2 | Reassign order to another driver | Should have | 3 | Completed |
-| 16 | US-07.2 | View status history | Should have | 3 | Completed |
-| 17 | US-17 | View operational reports | Could have | 5 | Completed |
-| 18 | US-08.2 | Dashboard order lists | Could have | 2 | Completed |
-| | | **Total estimated size** | | **67** | |
+| 11 | US-10 | User registration | Must have | 3 | Completed |
+| 12 | US-11 | Administrator account approval | Must have | 3 | Completed |
+| 13 | US-12 | Automatic account locking | Must have | 3 | Completed |
+| 14 | US-13 | Password recovery | Must have | 5 | Completed (Demo) |
+| 15 | US-14 | Manage customers | Should have | 3 | Completed |
+| 16 | US-15 | Manage locations | Should have | 5 | Completed |
+| 17 | US-16 | Manage equipment | Should have | 5 | Completed |
+| 18 | US-09 | Manage user accounts | Should have | 5 | Completed |
+| 19 | US-06.2 | Reassign order to another driver | Should have | 3 | Completed |
+| 20 | US-07.2 | View status history | Should have | 3 | Completed |
+| 21 | US-17 | View operational reports | Could have | 5 | Completed |
+| 22 | US-08.2 | Dashboard order lists | Could have | 2 | Completed |
+| | | **Total estimated size** | | **81** | |
 
 | Priority | Stories | Points |
 | --- | --- | --- |
-| Must have | 10 | 36 |
+| Must have | 14 | 50 |
 | Should have | 6 | 24 |
 | Could have | 2 | 7 |
-| **Total** | **18** | **67** |
+| **Total** | **22** | **81** |
 
-The Sprint 1 backlog had 14 stories and 49 points. US-14 to US-17
-add 4 stories and 18 points.
+### Product Backlog Evolution
+
+The original Sprint 1 product backlog contained 14 user stories
+and 49 story points.
+
+During Sprint 2, four authentication and security stories
+(US-10 to US-13) were incorporated, increasing the backlog
+to 18 user stories and 63 story points.
+
+During Sprint 3, US-14 to US-17 were formally incorporated
+into the consolidated product backlog with priorities,
+revised estimates and acceptance conditions.
+
+The final consolidated backlog contains 22 user stories
+and 81 estimated story points, subject to team confirmation.
+
+This revision addresses the Sprint 2 instructor feedback
+by incorporating all newly identified stories into the main
+product backlog while retaining previously completed stories.
+
+Password recovery is implemented as a controlled academic
+demonstration rather than a production email delivery service.
+
 
 ## Stories Completed in Sprint 3
 
