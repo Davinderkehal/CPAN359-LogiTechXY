@@ -4,6 +4,7 @@ const express = require("express");
 const {
     getOrders,
     getOrderById,
+    getOrderHistory,
     getOrderStats,
     getOrderOptions,
     createOrder,
@@ -43,6 +44,12 @@ router.get(
     "/:id",
     authorize("admin", "dispatcher", "driver"),
     getOrderById
+);
+
+router.get(
+    "/:id/history",
+    authorize("admin", "dispatcher"),
+    getOrderHistory
 );
 
 router.post(

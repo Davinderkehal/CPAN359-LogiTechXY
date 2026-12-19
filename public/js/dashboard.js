@@ -151,6 +151,9 @@ function initializeDashboard() {
     setupLocationsModule();
     setupEquipmentModule();
     setupReportsModule();
+    setupUsersModule();
+    setupHistoryModule();
+    setupDashboardCards();
 
     loadOrderStats();
 }
@@ -310,10 +313,10 @@ async function loadUsers() {
 
         document.getElementById("pendingUsers")
             .textContent = data.filter(
-                (user) => !user.isActive
+                (user) => getAccountStatus(user) === "Pending Approval"
             ).length;
 
-        renderUsers(data);
+        showUsers(data);
 
     } catch (error) {
 
@@ -367,7 +370,9 @@ function renderUsers(users) {
 
         // User name
         const nameCell = document.createElement("td");
-        nameCell.textContent = user.name;
+        nameCell.textContent = isOwnAccount(user)
+            ? `${user.name} (you)`
+            : user.name;
 
         // Email address
         const emailCell = document.createElement("td");
@@ -383,23 +388,14 @@ function renderUsers(users) {
         // Account status
         const statusCell = document.createElement("td");
 
-        const statusBadge =
-            document.createElement("span");
-
-        statusBadge.className = user.isActive
-            ? "status-badge status-active"
-            : "status-badge status-pending";
-
-        statusBadge.textContent = user.isActive
-            ? "Active"
-            : "Pending Approval";
-
-        statusCell.appendChild(statusBadge);
+        statusCell.appendChild(createAccountStatusBadge(user));
 
         // Administrator action
         const actionCell = document.createElement("td");
 
-        if (!user.isActive) {
+        actionCell.className = "action-cell";
+
+        if (getAccountStatus(user) === "Pending Approval") {
 
             const approveButton =
                 document.createElement("button");
@@ -420,11 +416,9 @@ function renderUsers(users) {
 
             actionCell.appendChild(approveButton);
 
-        } else {
-
-            actionCell.textContent = "Approved";
-
         }
+
+        actionCell.append(...createAccountButtons(user));
 
         row.append(
             nameCell,

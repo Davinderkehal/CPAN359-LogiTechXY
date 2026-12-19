@@ -67,6 +67,33 @@ function setupSearchForm(formId, clearButtonId, resetFilters, load) {
         });
 }
 
+function setupDashboardCards() {
+    document.querySelectorAll(".card-link").forEach((button) => {
+        button.addEventListener("click", () => {
+            const { open, filter, value } = button.dataset;
+
+            document.querySelector(`#${open}Section form[role="search"]`)
+                .reset();
+
+            if (filter) {
+                document.getElementById(filter).value = value;
+            }
+
+            openSection(
+                document.querySelector(`.nav-link[data-section="${open}"]`)
+            );
+
+            window.scrollTo(0, 0);
+        });
+    });
+}
+
+function formatRole(role) {
+    return role === "admin"
+        ? "Administrator"
+        : role.charAt(0).toUpperCase() + role.slice(1);
+}
+
 function createButton(text, className, onClick) {
     const button = document.createElement("button");
 

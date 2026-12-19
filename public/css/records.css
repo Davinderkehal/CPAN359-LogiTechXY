@@ -46,6 +46,98 @@
     gap: 6px;
 }
 
+.summary-card {
+    position: relative;
+}
+
+.summary-card:has(.card-link):hover {
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+}
+
+.card-link {
+    display: block;
+    margin-top: 14px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: #1d4ed8;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+}
+
+.summary-card:hover .card-link {
+    text-decoration: underline;
+}
+
+.card-link:focus-visible {
+    outline: none;
+}
+
+.card-link:focus-visible::after {
+    outline: 3px solid #60a5fa;
+    outline-offset: 3px;
+}
+
+.panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.form-grid .checkbox-field {
+    flex-direction: row;
+    align-items: center;
+    align-self: end;
+    padding-bottom: 12px;
+}
+
+.record-dialog {
+    width: min(900px, calc(100vw - 40px));
+    max-height: calc(100vh - 60px);
+    padding: 28px;
+    border: none;
+    border-radius: 12px;
+    color: #243447;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+.record-dialog::backdrop {
+    background-color: rgba(20, 44, 70, 0.55);
+}
+
+.record-dialog h3 {
+    color: #142c46;
+    font-size: 24px;
+}
+
+.dialog-note {
+    margin: 0 0 18px;
+    color: #64748b;
+    font-size: 15px;
+}
+
+.dialog-note:empty {
+    display: none;
+}
+
+.history-table {
+    min-width: 620px;
+}
+
+.history-table td:nth-child(n + 3) {
+    white-space: nowrap;
+}
+
 .report-toolbar {
     align-items: flex-end;
     margin-bottom: 0;

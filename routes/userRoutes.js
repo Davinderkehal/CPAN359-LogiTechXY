@@ -3,7 +3,10 @@ const express = require("express");
 
 const {
     getUsers,
-    approveUser
+    approveUser,
+    createUser,
+    updateUser,
+    setUserActive
 } = require("../controllers/userController");
 
 const {
@@ -26,6 +29,27 @@ router.patch(
     protect,
     authorize("admin"),
     approveUser
+);
+
+router.post(
+    "/",
+    protect,
+    authorize("admin"),
+    createUser
+);
+
+router.put(
+    "/:id",
+    protect,
+    authorize("admin"),
+    updateUser
+);
+
+router.patch(
+    "/:id/active",
+    protect,
+    authorize("admin"),
+    setUserActive
 );
 
 module.exports = router;

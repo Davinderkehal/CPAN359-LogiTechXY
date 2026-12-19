@@ -1,5 +1,30 @@
 const mongoose = require("mongoose");
 
+const statusHistorySchema = new mongoose.Schema(
+    {
+        status: {
+            type: String,
+            required: true
+        },
+
+        note: String,
+
+        changedBy: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            required: true
+        },
+
+        changedAt: {
+            type: Date,
+            default: Date.now
+        }
+    },
+    {
+        _id: false
+    }
+);
+
 const orderSchema = new mongoose.Schema(
     {
         orderNumber: {
@@ -66,6 +91,11 @@ const orderSchema = new mongoose.Schema(
                 "Cancelled"
             ],
             default: "Pending"
+        },
+
+        statusHistory: {
+            type: [statusHistorySchema],
+            select: false
         },
 
         notes: String,
